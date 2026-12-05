@@ -126,10 +126,10 @@ PAGES = {
         "nav": "Apply Now", "title": "Apply Now | MYLCPL.com Loan Enquiry",
         "description": "Start a loan assistance enquiry with MYLCPL.com. Share basic contact details and call our team to discuss your options.",
         "eyebrow": "START AN ENQUIRY", "h1": "Let’s start with what you need.",
-        "lead": "Share your basic details below. This static form does not send or store your enquiry; call our team to discuss it.",
+        "lead": "Share your enquiry details. Submitting opens WhatsApp with your information prepared for our team.",
         "image": "low-cibil-personal-loan.png", "image_alt": "MYLCPL personal loan assistance guide",
         "stats": [("Basic details", "Only"), ("No documents", "Upload requested"), ("Call", "To reach our team")],
-        "blocks": [("note", "Before you submit", "Your privacy matters", "This form currently validates fields in your browser only. It is not connected to an enquiry inbox or backend. Do not enter sensitive financial or identity information.", [])]
+        "blocks": [("note", "Before you submit", "Review your message in WhatsApp", "Submit opens WhatsApp to +91 72908 78172 with the details you entered. Review them and tap Send to share them. Do not enter identity numbers, OTPs, passwords or sensitive documents.", [])]
     },
     "contact": {
         "nav": "Contact Us", "title": "Contact MYLCPL.com | Delhi NCR Loan Assistance",
@@ -156,7 +156,7 @@ PAGES = {
         "lead": "This policy describes the current static website and the information it handles when you visit.",
         "image": "low-cibil-personal-loan.png", "image_alt": "MYLCPL information poster",
         "stats": [("No backend", "Currently connected"), ("No upload", "Sensitive documents"), ("Call", "To enquire")],
-        "blocks": [("split", "Information handling", "This form does not transmit enquiry data", "The current enquiry form runs in your browser and displays a confirmation directing you to call. It does not submit your details to a MYLCPL server. Your browser may retain standard technical data such as cache or access logs depending on hosting configuration.", ["Do not submit sensitive documents", "No Aadhaar, PAN, OTP or bank credentials", "Contact the site owner for policy updates"]), ("note", "External links and updates", "This policy may change", "Telephone links open your device’s calling function. This page is general website information and should be reviewed and updated by the business before public launch.", [])]
+        "blocks": [("split", "Information handling", "You choose when to send your enquiry", "Submitting a form opens WhatsApp with the entered details prefilled for +91 72908 78172. The details are shared only if you review the draft and tap Send in WhatsApp. This website does not store form submissions on a MYLCPL server. WhatsApp handles the message after you send it.", ["Do not submit Aadhaar, PAN or identity documents", "Never share OTPs or bank passwords", "Review the recipient and message before sending"]), ("note", "External links and updates", "This policy may change", "Telephone links open your device’s calling function. WhatsApp links open WhatsApp or WhatsApp Web. This page is general website information and should be reviewed and updated by the business before public launch.", [])]
     },
     "terms-and-conditions": {
         "nav": "Terms & Conditions", "title": "Terms & Conditions | MYLCPL.com",
@@ -210,7 +210,10 @@ def block_html(block):
 
 def form():
     options = ''.join(f'<option>{x}</option>' for x in ["Personal Loan", "Business Loan", "Car Loan", "Property Loan", "Loan Against Property", "Private Funding", "Cheque Based Loan", "Mudra Loan", "Other"])
-    return f'''<form class="enquiry-form"><div class="form-grid"><label>Full name<input name="name" required autocomplete="name" placeholder="Your name"></label><label>Mobile number<input name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{{9}}" required autocomplete="tel" placeholder="10-digit mobile number"></label><label class="wide">Funding option<select name="loan" required><option value="" selected disabled>Select an option</option>{options}</select></label><label class="wide">How can we help? <small>Optional</small><textarea name="message" rows="3" placeholder="Briefly describe what you need"></textarea></label></div><button class="button" type="submit">Continue <span>↗</span></button><p class="form-note">This form does not send or store information yet. Call us to share your enquiry. Do not include Aadhaar, PAN, OTPs, passwords or sensitive documents.</p></form>'''
+    employment = ''.join(f'<option>{x}</option>' for x in ["Salaried", "Self-employed", "Business owner", "Other"])
+    property = ''.join(f'<option>{x}</option>' for x in ["Yes", "No", "Not applicable"])
+    cibil = ''.join(f'<option>{x}</option>' for x in ["Below 600", "600–649", "650–699", "700–749", "750+", "Not sure"])
+    return f'''<form class="enquiry-form"><div class="form-grid"><label>Full name<input name="name" required autocomplete="name" placeholder="Your name"></label><label>Mobile number<input name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{{9}}" required autocomplete="tel" placeholder="10-digit mobile number"></label><label>Email address<input name="email" type="email" autocomplete="email" placeholder="name@example.com"></label><label>City<input name="city" required autocomplete="address-level2" placeholder="Your city"></label><label>Employment type<select name="employment" required><option value="" selected disabled>Select type</option>{employment}</select></label><label>Funding option<select name="loan" required><option value="" selected disabled>Select an option</option>{options}</select></label><label>Required amount<input name="amount" inputmode="text" placeholder="e.g. ₹5,00,000"></label><label>Monthly income<input name="income" inputmode="text" placeholder="Optional"></label><label>CIBIL score range <small>Optional</small><select name="cibil"><option value="" selected>Prefer not to say</option>{cibil}</select></label><label>Property ownership<select name="property"><option value="" selected>Select if applicable</option>{property}</select></label><label class="wide">Additional message <small>Optional</small><textarea name="message" rows="3" placeholder="Briefly describe your requirement"></textarea></label></div><button class="button" type="submit">Continue to WhatsApp <span>↗</span></button><p class="form-note">Submit opens WhatsApp to +91 72908 78172 with these details prepared. Review them and tap Send. Do not include Aadhaar, PAN, OTPs, bank passwords or sensitive documents.</p></form>'''
 
 def shell(title, description, main, route="/"):
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071b49"><meta name="description" content="{escape(description, quote=True)}"><meta property="og:title" content="{escape(title, quote=True)}"><meta property="og:description" content="{escape(description, quote=True)}"><title>{escape(title)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css"></head><body>{header()}<main>{main}</main>{footer()}<script src="/site.js"></script></body></html>'''
@@ -247,7 +250,7 @@ def main():
         doc = inner_page(slug, data)
         if slug == "apply-now":
             marker = '<div class="wrap page-content">'
-            doc = doc.replace(marker, marker + '<section class="apply-page-form"><div class="block-kicker">LOAN ENQUIRY</div><h2>Share a few basic details.</h2><p>This form does not send or store your information. Call us to submit your enquiry.</p>' + form() + '</section>')
+            doc = doc.replace(marker, marker + '<section class="apply-page-form"><div class="block-kicker">LOAN ENQUIRY</div><h2>Share your enquiry details.</h2><p>Submit opens WhatsApp with your information prepared for our team.</p>' + form() + '</section>')
         if slug == "contact":
             marker = '<div class="wrap page-content">'
             doc = doc.replace(marker, marker + '<section class="apply-page-form"><div class="block-kicker">CONTACT ENQUIRY</div><h2>How can we help?</h2>' + form() + '</section>')
