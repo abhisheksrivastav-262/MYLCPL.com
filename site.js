@@ -16,19 +16,59 @@ if (menuButton && nav) {
 }
 
 function attachForm(form) {
+  const loanType = form.elements.namedItem('loan_type');
+  if (loanType) {
+    const updateConditionalFields = () => form.querySelectorAll('.form-conditional').forEach(section => {
+      section.hidden = section.dataset.loan !== loanType.value;
+      if (section.hidden) section.querySelectorAll('input').forEach(input => { input.value = ''; });
+    });
+    loanType.addEventListener('change', updateConditionalFields);
+    updateConditionalFields();
+  }
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
-    const fieldLabels = {
-      name: 'Full Name', phone: 'Mobile Number', email: 'Email Address', city: 'City',
-      employment: 'Employment Type', loan: 'Funding Option', amount: 'Required Amount',
-      income: 'Monthly Income', cibil: 'CIBIL Score Range', property: 'Property Ownership',
-      message: 'Additional Message'
-    };
-    const details = [...new FormData(form).entries()]
-      .filter(([, value]) => String(value).trim())
-      .map(([key, value]) => `${fieldLabels[key] || key}: ${String(value).trim()}`);
-    const message = ['New MYLCPL.com loan enquiry', '', ...details].join('\n');
+    const value = name => form.elements.namedItem(name)?.value?.trim() || '—';
+    const money = name => value(name) === '—' ? '—' : `₹${value(name).replace(/^₹\s*/, '')}`;
+    const message = [
+      '*🏦 PRIVATE FUNDING | LOAN ENQUIRY*',
+      '',
+      'कृपया नीचे दी गई जानकारी साझा करें, ताकि हम आपकी प्रोफाइल को बेहतर समझ सकें और आपके लोन के लिए आवश्यक डॉक्यूमेंट्स की जानकारी दे सकें। 👍',
+      '',
+      `*1️⃣ Loan Type:* ${value('loan_type')}`,
+      `*2️⃣ Name:* ${value('name')}`,
+      `*3️⃣ Mobile Number:* ${value('phone')}`,
+      `*4️⃣ Gender:* ${value('gender')}`,
+      `*5️⃣ Business:* ${value('business')}`,
+      `*Turnover:* ${money('turnover')}`,
+      `*Nature of Business:* ${value('nature_business')}`,
+      `*6️⃣ Job:* ${value('job')}`,
+      `*Monthly Salary:* ${money('monthly_salary')}`,
+      `*Job Profile:* ${value('job_profile')}`,
+      `*7️⃣ Other Family Income:* ${money('family_income')}`,
+      `*8️⃣ Required Loan Amount:* ${money('loan_amount')}`,
+      `*9️⃣ Location:* ${value('location')}`,
+      `*🔟 Age:* ${value('age')}`,
+      `*1️⃣1️⃣ Own House:* ${value('own_house')}`,
+      '',
+      '*🏠 Note :- Property Loan लेने के लिए:*',
+      `*Property वैल्यू बताये :* ${money('property_value')}`,
+      `और लोन अमाउंट ${money('property_loan_amount')}`,
+      '',
+      '*Note :- Car Loan लेने के लिए:*',
+      `*Car वैल्यू बताये :* ${money('car_value')}`,
+      `*और लोन अमाउंट :* ${money('car_loan_amount')}`,
+      '',
+      '*2 References:*',
+      `*Reference 1 Name:* ${value('ref1_name')}`,
+      `*Reference 1 Mobile Number:* ${value('ref1_mobile')}`,
+      `*Reference 1 Salary:* ${money('ref1_salary')}`,
+      `*Reference 2 Name:* ${value('ref2_name')}`,
+      `*Reference 2 Mobile Number:* ${value('ref2_mobile')}`,
+      `*Reference 2 Salary:* ${money('ref2_salary')}`,
+      '',
+      '*MYLCPL.com*'
+    ].join('\n');
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     const whatsappTab = window.open(whatsappUrl, '_blank');
     if (whatsappTab) whatsappTab.opener = null;
@@ -41,6 +81,42 @@ function attachForm(form) {
 }
 document.querySelectorAll('.enquiry-form').forEach(attachForm);
 
+function enquiryFormMarkup() {
+  return `<form class="enquiry-form"><div class="form-grid">
+    <div class="form-subhead wide">APPLICANT DETAILS</div>
+    <label>Loan Type<select name="loan_type" required><option value="" selected disabled>Select loan type</option><option>Personal Loan</option><option>Business Loan</option><option>Property Loan</option><option>Car Loan</option></select></label>
+    <label>Name<input name="name" required autocomplete="name" placeholder="Full name"></label>
+    <label>Mobile Number<input name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" required autocomplete="tel" placeholder="10-digit mobile number"></label>
+    <label>Gender<select name="gender" required><option value="" selected disabled>Select</option><option>Male</option><option>Female</option></select></label>
+    <label>Location<input name="location" required placeholder="City / area"></label>
+    <label>Age<input name="age" type="number" min="18" max="100" required placeholder="Your age"></label>
+    <label>Own House<select name="own_house" required><option value="" selected disabled>Select</option><option>Yes</option><option>No</option></select></label>
+    <label>Required Loan Amount<input name="loan_amount" required placeholder="₹ amount"></label>
+    <div class="form-conditional" data-loan="Business Loan" hidden><div class="form-subhead wide">BUSINESS DETAILS</div>
+    <label>Business<input name="business" placeholder="Business name"></label>
+    <label>Turnover<input name="turnover" placeholder="₹ annual turnover"></label>
+    <label class="wide">Nature of Business<input name="nature_business" placeholder="Business activity"></label></div>
+    <div class="form-subhead wide">JOB DETAILS (IF APPLICABLE)</div>
+    <label>Job<input name="job" placeholder="Company / employer"></label>
+    <label>Monthly Salary<input name="monthly_salary" placeholder="₹ monthly salary"></label>
+    <label class="wide">Job Profile<input name="job_profile" placeholder="Role / designation"></label>
+    <label>Other Family Income<input name="family_income" placeholder="₹ monthly income"></label>
+    <div class="form-conditional" data-loan="Property Loan" hidden><div class="form-subhead wide">PROPERTY LOAN DETAILS</div>
+    <label>Property Value<input name="property_value" placeholder="₹ property value"></label>
+    <label>Property Loan Amount<input name="property_loan_amount" placeholder="₹ loan amount"></label></div>
+    <div class="form-conditional" data-loan="Car Loan" hidden><div class="form-subhead wide">CAR LOAN DETAILS</div>
+    <label>Car Value<input name="car_value" placeholder="₹ car value"></label>
+    <label>Car Loan Amount<input name="car_loan_amount" placeholder="₹ loan amount"></label></div>
+    <div class="form-subhead wide">TWO REFERENCES</div>
+    <label>Reference 1 Name<input name="ref1_name" placeholder="Reference name"></label>
+    <label>Reference 1 Mobile Number<input name="ref1_mobile" type="tel" inputmode="tel" placeholder="Mobile number"></label>
+    <label>Reference 1 Salary<input name="ref1_salary" placeholder="₹ salary"></label>
+    <label>Reference 2 Name<input name="ref2_name" placeholder="Reference name"></label>
+    <label>Reference 2 Mobile Number<input name="ref2_mobile" type="tel" inputmode="tel" placeholder="Mobile number"></label>
+    <label>Reference 2 Salary<input name="ref2_salary" placeholder="₹ salary"></label>
+  </div><button class="button" type="submit">Continue to WhatsApp <span>↗</span></button><p class="form-note">Submit opens WhatsApp to +91 72908 78172 with all details prepared. Review and tap Send. Share reference details only with their permission.</p></form>`;
+}
+
 // Show the enquiry form on the first page visit in this browser tab.
 if (!sessionStorage.getItem('mylcpl-enquiry-seen')) {
   const modal = document.createElement('div');
@@ -48,7 +124,7 @@ if (!sessionStorage.getItem('mylcpl-enquiry-seen')) {
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-label', 'Loan enquiry form');
-  modal.innerHTML = '<div class="modal-card"><button type="button" aria-label="Close enquiry form">×</button><div class="block-kicker">A GOOD PLACE TO START</div><h2>Tell us what you need.</h2><p>Share your enquiry details. Submit opens WhatsApp to +91 72908 78172.</p><form class="enquiry-form"><div class="form-grid"><label>Full name<input name="name" required autocomplete="name" placeholder="Your name"></label><label>Mobile number<input name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" required autocomplete="tel" placeholder="10-digit mobile number"></label><label>Email address<input name="email" type="email" autocomplete="email" placeholder="name@example.com"></label><label>City<input name="city" required autocomplete="address-level2" placeholder="Your city"></label><label>Employment type<select name="employment" required><option value="" selected disabled>Select type</option><option>Salaried</option><option>Self-employed</option><option>Business owner</option><option>Other</option></select></label><label>Funding option<select name="loan" required><option value="" selected disabled>Select an option</option><option>Personal Loan</option><option>Business Loan</option><option>Car Loan</option><option>Property Loan</option><option>Loan Against Property</option><option>Private Funding</option><option>Cheque Based Loan</option><option>Mudra Loan</option><option>Other</option></select></label><label>Required amount<input name="amount" placeholder="e.g. ₹5,00,000"></label><label>Monthly income<input name="income" placeholder="Optional"></label><label>CIBIL score range <small>Optional</small><select name="cibil"><option value="" selected>Prefer not to say</option><option>Below 600</option><option>600–649</option><option>650–699</option><option>700–749</option><option>750+</option><option>Not sure</option></select></label><label>Property ownership<select name="property"><option value="" selected>Select if applicable</option><option>Yes</option><option>No</option><option>Not applicable</option></select></label><label class="wide">Additional message <small>Optional</small><textarea name="message" rows="2" placeholder="Briefly describe your requirement"></textarea></label></div><button class="button" type="submit">Continue to WhatsApp <span>↗</span></button><p class="form-note">Submit opens WhatsApp with these details prepared. Review and tap Send. Do not include Aadhaar, PAN, OTPs, bank passwords or sensitive documents.</p></form></div>';
+  modal.innerHTML = `<div class="modal-card"><button type="button" aria-label="Close enquiry form">×</button><div class="block-kicker">🏦 PRIVATE FUNDING | LOAN ENQUIRY</div><h2>Loan enquiry form</h2><p>कृपया नीचे दी गई जानकारी साझा करें, ताकि हम आपकी प्रोफाइल को बेहतर समझ सकें और आपके लोन के लिए आवश्यक डॉक्यूमेंट्स की जानकारी दे सकें। 👍</p>${enquiryFormMarkup()}</div>`;
   document.body.append(modal);
   attachForm(modal.querySelector('form'));
   const close = () => { modal.classList.remove('open'); document.body.style.overflow = ''; };
